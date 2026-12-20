@@ -1,10 +1,10 @@
-﻿# Lenovo Charging Limit
+﻿# Lenovo Charge Limit
 
 Some Lenovo IdeaPad and Yoga laptops can only charge to about **60%** in Conservation Mode or **100%** in normal mode. There is no built-in option in between.
 
-Lenovo Charging Limit adds **70%, 80% and 90%** by automatically switching between those two modes. Choose your limit from the Windows system tray.
+Lenovo Charge Limit adds **70%, 80% and 90%** by automatically switching between those two modes. Choose your limit from the Windows system tray.
 
-![Lenovo Charging Limit tray menu in light mode with a 60% limit selected and Conservation Mode on](docs/screenshot-light.png)
+![Lenovo Charge Limit tray menu in light mode with a 60% limit selected and Conservation Mode on](docs/screenshot-light.png)
 
 If you prefer the command line, try our sister project [Lenovo Charge Limit CLI](https://github.com/ma-zal/lenovo-charge-limit-cli).
 
@@ -18,7 +18,7 @@ The app runs under your user account without administrator rights, a service or 
 ## Installation
 
 1. If you're switching from Lenovo Charge Limit CLI, run `max-charge 100` once to remove its scheduled watcher. The two apps can override each other.
-2. Place the standalone `LenovoChargingLimit.exe` in a folder where you want to keep it. You can also [build it from source](#build-and-test).
+2. Place the standalone `LenovoChargeLimit.exe` in a folder where you want to keep it. You can also [build it from source](#build-and-test).
 3. Run the executable. Look under hidden icons in the system tray if needed.
 
 ## Usage
@@ -32,7 +32,7 @@ Left-click or right-click the tray icon to open the menu. **Charging stays uncha
 | **Start with Windows** | Starts the app when you sign in. Off by default. |
 | **Exit** | Applies the exit limit and stops the app. |
 
-The app restores your normal limit when it starts or the laptop wakes up. It saves both limits in `%LocalAppData%\mazal\LenovoChargingLimit\settings.json`.
+The app restores your normal limit when it starts or the laptop wakes up. It saves both limits in `%LocalAppData%\mazal\LenovoChargeLimit\settings.json`.
 
 A check mark in the menu shows your selection. The **Conservation Mode** line shows the current hardware state. If you see a device error, check the Lenovo driver and choose **Retry**. If the app cannot apply your normal limit, it retries every 30 seconds while the computer is awake and the display is on.
 
@@ -76,7 +76,7 @@ dotnet run --project tests -c Release
 
 The tests use a simulated battery and device. They leave charging settings unchanged. See [Manual checks](AGENTS.md#manual-checks) for hardware testing.
 
-To create `artifacts\win-x64\LenovoChargingLimit.exe` with the .NET runtime included, run the following command.
+To create `artifacts\win-x64\LenovoChargeLimit.exe` with the .NET runtime included, run the following command.
 
 ```powershell
 dotnet publish src -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -o artifacts/win-x64
@@ -86,4 +86,4 @@ For a smaller executable, use `--self-contained false`. That build requires the 
 
 ## Uninstallation
 
-Turn off **Start with Windows**, choose your preferred exit limit, select **Exit** and delete the executable. To remove saved settings, delete `%LocalAppData%\mazal\LenovoChargingLimit\settings.json`.
+Turn off **Start with Windows**, choose your preferred exit limit, select **Exit** and delete the executable. To remove saved settings, delete `%LocalAppData%\mazal\LenovoChargeLimit\settings.json`.

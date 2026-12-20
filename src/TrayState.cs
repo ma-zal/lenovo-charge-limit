@@ -1,4 +1,4 @@
-namespace mazal.LenovoChargingLimit;
+namespace mazal.LenovoChargeLimit;
 
 internal enum TrayState { Outline, Charging, Paused, Full, Error }
 

@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 
-namespace mazal.LenovoChargingLimit;
+namespace mazal.LenovoChargeLimit;
 
 internal sealed class DeviceException(string message) : Exception(message);
 

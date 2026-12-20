@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace mazal.LenovoChargingLimit;
+namespace mazal.LenovoChargeLimit;
 
 /// <summary>Hidden top-level window receiving power, display and session-end messages.</summary>
 internal sealed class PowerEventWindow : NativeWindow, IDisposable
@@ -30,7 +30,7 @@ internal sealed class PowerEventWindow : NativeWindow, IDisposable
     public event Action? PowerStatusChanged;
     public event Action? ThemeChanged;
 
-    public PowerEventWindow() => CreateHandle(new CreateParams { Caption = "LenovoChargingLimit power events" });
+    public PowerEventWindow() => CreateHandle(new CreateParams { Caption = "LenovoChargeLimit power events" });
 
     /// <summary>
     /// Call after subscribing; Windows sends the current display state right away.

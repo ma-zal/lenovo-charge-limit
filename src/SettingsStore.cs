@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace mazal.LenovoChargingLimit;
+namespace mazal.LenovoChargeLimit;
 
 /// <summary>Saved settings. Limit is null when never chosen or not a supported preset.</summary>
 internal readonly record struct Settings(int? Limit, int ExitSleepLimit)
@@ -12,7 +12,7 @@ internal static class SettingsStore
 {
     public static string FilePath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "mazal", "LenovoChargingLimit", "settings.json");
+        "mazal", "LenovoChargeLimit", "settings.json");
 
     public static Settings Load()
     {

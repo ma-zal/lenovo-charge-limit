@@ -2,7 +2,7 @@ using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-namespace mazal.LenovoChargingLimit;
+namespace mazal.LenovoChargeLimit;
 
 internal sealed class TrayIcons : IDisposable
 {

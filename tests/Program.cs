@@ -1,4 +1,4 @@
-using mazal.LenovoChargingLimit;
+using mazal.LenovoChargeLimit;
 
 var tests = new (string Name, Action Body)[]
 {
@@ -428,7 +428,7 @@ var tests = new (string Name, Action Body)[]
     ("settings path: uses publisher folder", () =>
     {
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        Equal(Path.Combine(local, "mazal", "LenovoChargingLimit", "settings.json"), SettingsStore.FilePath, "settings path");
+        Equal(Path.Combine(local, "mazal", "LenovoChargeLimit", "settings.json"), SettingsStore.FilePath, "settings path");
     }),
 };
 

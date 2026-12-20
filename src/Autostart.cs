@@ -1,11 +1,11 @@
 using Microsoft.Win32;
 
-namespace mazal.LenovoChargingLimit;
+namespace mazal.LenovoChargeLimit;
 
 internal static class Autostart
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "LenovoChargingLimit";
+    private const string ValueName = "LenovoChargeLimit";
 
     private static string Command => $"\"{Environment.ProcessPath}\"";
 

@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 
-namespace mazal.LenovoChargingLimit;
+namespace mazal.LenovoChargeLimit;
 
 internal sealed class TrayContext : ApplicationContext
 {
@@ -104,7 +104,7 @@ internal sealed class TrayContext : ApplicationContext
         else
         {
             _controller.RefreshStatus();
-            hint = "Click the tray icon to choose a charging limit.";
+            hint = "Click the tray icon to choose a charge limit.";
         }
         UpdateUi();
 

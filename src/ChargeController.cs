@@ -1,4 +1,4 @@
-namespace mazal.LenovoChargingLimit;
+namespace mazal.LenovoChargeLimit;
 
 /// <summary>Conservation Mode hardware access. Both methods throw on failure.</summary>
 internal interface IConservationDevice

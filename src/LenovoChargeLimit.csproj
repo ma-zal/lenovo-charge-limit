@@ -6,8 +6,10 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>mazal.LenovoChargingLimit</RootNamespace>
-    <AssemblyName>LenovoChargingLimit</AssemblyName>
+    <RootNamespace>mazal.LenovoChargeLimit</RootNamespace>
+    <AssemblyName>LenovoChargeLimit</AssemblyName>
+    <Product>Lenovo Charge Limit</Product>
+    <AssemblyTitle>Lenovo Charge Limit</AssemblyTitle>
     <Company>mazal</Company>
     <Authors>mazal</Authors>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

@@ -1,4 +1,4 @@
-﻿# Lenovo Charging Limit
+﻿# Lenovo Charge Limit
 
 Read [README.md](README.md) for user-facing behavior, build commands and known limitations. Update it when behavior changes.
 
@@ -6,7 +6,7 @@ Read [README.md](README.md) for user-facing behavior, build commands and known l
 
 - The source code is public. Keep secrets, personal data and machine-specific paths out of the repository.
 - Use simple technical English for code, comments, UI text, documentation and commit messages.
-- Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). For example, `fix: restore the charging limit after sleep`.
+- Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). For example, `fix: restore the charge limit after sleep`.
 - Favor simple code, low idle memory use and few dependencies. If a workaround adds too much complexity for little benefit, explain the user impact under [Known limitations](README.md#known-limitations).
 
 ## Architecture
