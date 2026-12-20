@@ -1,15 +1,19 @@
 ﻿# Lenovo Charging Limit
 
-Choose a battery charging limit of **60%, 70%, 80%, 90% or 100%** from the Windows system tray. The app runs under your user account without administrator rights, a service or a scheduled task.
+Some Lenovo IdeaPad and Yoga laptops can only charge to about **60%** in Conservation Mode or **100%** in normal mode. There is no built-in option in between.
+
+Lenovo Charging Limit adds **70%, 80% and 90%** by automatically switching between those two modes. Choose your limit from the Windows system tray.
 
 ![Lenovo Charging Limit tray menu in light mode with a 60% limit selected and Conservation Mode on](docs/screenshot-light.png)
 
-Our sister project, [Lenovo Charge Limit CLI](https://github.com/ma-zal/lenovo-charge-limit-cli), lets you set the charging limit from the command line.
+If you prefer the command line, try our sister project [Lenovo Charge Limit CLI](https://github.com/ma-zal/lenovo-charge-limit-cli).
 
 ## Requirements
 
 - Windows x64.
-- A Lenovo laptop that supports Conservation Mode through the Lenovo ACPI-Compliant Virtual Power Controller driver. The hardware sets the lower charging limit, usually around 60%.
+- A Lenovo laptop that supports Conservation Mode through the Lenovo ACPI-Compliant Virtual Power Controller driver.
+
+The app runs under your user account without administrator rights, a service or a scheduled task.
 
 ## Installation
 
