@@ -2,6 +2,8 @@
 
 Choose a battery charging limit of **60%, 70%, 80%, 90% or 100%** from the Windows system tray. The app runs under your user account without administrator rights, a service or a scheduled task.
 
+![Lenovo Charging Limit tray menu in light mode with a 60% limit selected and Conservation Mode on](docs/screenshot-light.png)
+
 Our sister project, [Lenovo Charge Limit CLI](https://github.com/ma-zal/lenovo-charge-limit-cli), lets you set the charging limit from the command line.
 
 ## Requirements
