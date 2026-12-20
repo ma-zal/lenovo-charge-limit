@@ -364,6 +364,67 @@ var tests = new (string Name, Action Body)[]
         Equal(def, SettingsStore.Parse("{ broken"), "invalid json");
         Equal(def, SettingsStore.Parse(""), "empty");
     }),
+    ("tray state priorities", () =>
+    {
+        var charging = new PowerStatus(1, 8, 80);
+        Equal(TrayState.Error, TrayStatus.Resolve(charging, deviceError: true, true), "device error first");
+        Equal(TrayState.Error, TrayStatus.Resolve(null, deviceError: true, null), "error without power status");
+        Equal(TrayState.Outline, TrayStatus.Resolve(null, false, true), "query failed");
+        Equal(TrayState.Outline, TrayStatus.Resolve(new PowerStatus(0, 8, 80), false, true), "on battery");
+        Equal(TrayState.Outline, TrayStatus.Resolve(new PowerStatus(255, 8, 80), false, true), "AC unknown");
+        Equal(TrayState.Outline, TrayStatus.Resolve(new PowerStatus(1, 255, 100), false, true), "flag unknown 255");
+        Equal(TrayState.Outline, TrayStatus.Resolve(new PowerStatus(1, 128 | 8, 100), false, true), "no battery bit");
+        Equal(TrayState.Charging, TrayStatus.Resolve(charging, false, true), "charging even with conservation");
+        Equal(TrayState.Charging, TrayStatus.Resolve(new PowerStatus(1, 8 | 1, 100), false, null), "charging at 100");
+        Equal(TrayState.Charging, TrayStatus.Resolve(new PowerStatus(1, 8 | 1, 100), false, true), "charging before pause at 100");
+        Equal(TrayState.Paused, TrayStatus.Resolve(new PowerStatus(1, 1, 100), false, true), "pause before full at 100");
+        Equal(TrayState.Full, TrayStatus.Resolve(new PowerStatus(1, 1, 100), false, false), "full with conservation off");
+        Equal(TrayState.Paused, TrayStatus.Resolve(new PowerStatus(1, 1, 60), false, true), "paused");
+        Equal(TrayState.Paused, TrayStatus.Resolve(new PowerStatus(1, 0, 255), false, true), "unknown percent is not full");
+        Equal(TrayState.Outline, TrayStatus.Resolve(new PowerStatus(1, 1, 60), false, false), "conservation off");
+        Equal(TrayState.Outline, TrayStatus.Resolve(new PowerStatus(1, 1, 60), false, null), "conservation unknown");
+    }),
+    ("tray hover text shows percent, state and limit", () =>
+    {
+        var power = new PowerStatus(1, 8, 72);
+        Equal("App\nBattery: 72 %, charging\nLimit: 80 %",
+            TrayStatus.HoverText("App", power, TrayState.Charging, 80), "charging");
+        Equal("App\nBattery: 60 %, charging paused\nLimit: 60 %",
+            TrayStatus.HoverText("App", new PowerStatus(1, 1, 60), TrayState.Paused, 60), "paused");
+        Equal("App\nBattery: 100 %, fully charged\nLimit: 100 %",
+            TrayStatus.HoverText("App", new PowerStatus(1, 1, 100), TrayState.Full, 100), "full");
+        Equal("App\nBattery: 72 %, device error\nLimit: 80 %",
+            TrayStatus.HoverText("App", power, TrayState.Error, 80), "error");
+        Equal("App\nBattery: 50 %, on battery\nLimit: not set",
+            TrayStatus.HoverText("App", new PowerStatus(0, 0, 50), TrayState.Outline, null), "on battery");
+        Equal("App\nBattery: 50 %, not charging\nLimit: 80 %",
+            TrayStatus.HoverText("App", new PowerStatus(1, 0, 50), TrayState.Outline, 80), "not charging");
+        Equal("App\nBattery: unknown, no battery\nLimit: 80 %",
+            TrayStatus.HoverText("App", new PowerStatus(1, 128, 255), TrayState.Outline, 80), "no battery");
+        Equal("App\nBattery: unknown, power status unknown\nLimit: 80 %",
+            TrayStatus.HoverText("App", null, TrayState.Outline, 80), "query failed");
+        Equal("App\nBattery: 50 %, power status unknown\nLimit: 80 %",
+            TrayStatus.HoverText("App", new PowerStatus(1, 255, 50), TrayState.Outline, 80), "flag 255");
+        Equal("App\nBattery: 50 %, power status unknown\nLimit: 80 %",
+            TrayStatus.HoverText("App", new PowerStatus(255, 0, 50), TrayState.Outline, 80), "AC 255");
+    }),
+    ("awake flag drives the icon timer for every target", () =>
+    {
+        foreach (int? target in new int?[] { null, 60, 80, 100 })
+        {
+            var (c, _, _) = Make(mode: false, percent: 50);
+            if (target is int t) c.SetTarget(t);
+            Check(c.IsAwake, $"{target}: awake at start");
+            Check(c.NeedsPolling == (target == 80), $"{target}: evaluation only when regulating");
+            c.SetProtection(Protection.DisplayOff, true);
+            Check(!c.IsAwake && !c.NeedsPolling, $"{target}: display off stops the timer");
+            c.SetProtection(Protection.Suspend, true);
+            c.SetProtection(Protection.DisplayOff, false);
+            Check(!c.IsAwake, $"{target}: suspend still active");
+            c.SetProtection(Protection.Suspend, false);
+            Check(c.IsAwake, $"{target}: awake again");
+        }
+    }),
     ("settings path: uses publisher folder", () =>
     {
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);

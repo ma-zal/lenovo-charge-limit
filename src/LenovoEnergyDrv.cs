@@ -99,7 +99,12 @@ internal sealed class LenovoEnergyDrv : IConservationDevice
 
 internal sealed class SystemBattery : IBatterySensor
 {
-    public int? ReadPercent() => GetSystemPowerStatus(out var status) ? status.BatteryLifePercent : (int?)null;
+    public int? ReadPercent() => ReadStatus()?.BatteryPercent;
+
+    /// <summary>Windows power status for display, null when the query failed. Does not use the Lenovo driver.</summary>
+    public static PowerStatus? ReadStatus() => GetSystemPowerStatus(out var status)
+        ? new PowerStatus(status.ACLineStatus, status.BatteryFlag, status.BatteryLifePercent)
+        : null;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct SystemPowerStatus

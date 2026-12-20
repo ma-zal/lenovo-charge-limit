@@ -28,7 +28,19 @@ Left-click or right-click the tray icon to open the menu. **Charging stays uncha
 
 The app restores your normal limit when it starts or the laptop wakes up. It saves both limits in `%LocalAppData%\mazal\LenovoChargingLimit\settings.json`.
 
-A check mark shows your selection. The **Conservation Mode** line shows the current hardware state. If you see a device error, check the Lenovo driver and choose **Retry**. If the app cannot apply your normal limit, it retries every 30 seconds while the computer is awake and the display is on.
+A check mark in the menu shows your selection. The **Conservation Mode** line shows the current hardware state. If you see a device error, check the Lenovo driver and choose **Retry**. If the app cannot apply your normal limit, it retries every 30 seconds while the computer is awake and the display is on.
+
+### Tray icon
+
+Hover over the battery icon to see the battery level, status and selected limit. The icon follows the Windows taskbar theme.
+
+| Symbol | Meaning |
+| --- | --- |
+| Lightning bolt | Windows reports that the battery is charging, even if Conservation Mode is on. |
+| Green pause | The laptop is plugged in, Conservation Mode is on and charging has stopped, even at 100%. |
+| Check mark | The laptop is plugged in at 100%, charging has stopped and Conservation Mode is off. |
+| Empty outline | The laptop is unplugged, idle or its power status is unavailable. |
+| Exclamation mark | The app could not read or change the charging mode. |
 
 ## How it works
 
@@ -44,7 +56,7 @@ When only the display turns off, the app pauses monitoring and uses Conservation
 - **Rapid Charge.** Conservation Mode turns off Rapid Charge. To restore it, select 100% and enable Rapid Charge in Lenovo Vantage.
 - **Unexpected stops.** A crash, forced shutdown or power loss can leave the last hardware mode active. Restart the app and check the mode, or change it in Vantage.
 - **Modern Standby.** Some laptops may turn off the display without reporting sleep to the app. In that case, only the display-off rule applies.
-- **Other charging tools.** Other apps and signed-in users can change the hardware mode. The app stops checking after it successfully applies a 60% or 100% preset.
+- **Other charging tools.** Other apps and signed-in users can change the hardware mode. Once the app applies a 60% or 100% preset, it stops polling the Lenovo driver. Open the menu to refresh the mode.
 - **Automatic startup.** If you move the executable, enable **Start with Windows** again. Windows can block startup even when the menu item is checked.
 
 ## Build and test

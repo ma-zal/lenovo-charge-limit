@@ -6,6 +6,7 @@ namespace mazal.LenovoChargingLimit;
 internal sealed class TrayContext : ApplicationContext
 {
     private readonly ChargeController _controller = new(new LenovoEnergyDrv(), new SystemBattery());
+    private readonly TrayIcons _icons = new();
     private readonly NotifyIcon _icon;
     private readonly ContextMenuStrip _menu = new();
     private readonly ToolStripMenuItem _batteryItem = new() { Enabled = false };
@@ -21,6 +22,7 @@ internal sealed class TrayContext : ApplicationContext
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 30_000 };
     private readonly PowerEventWindow _power = new();
     private bool _closed;
+    private bool _exiting;
 
     public TrayContext()
     {
@@ -48,7 +50,7 @@ internal sealed class TrayContext : ApplicationContext
 
         _icon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = _icons.Get(TrayState.Outline),
             Text = Program.AppName,
             ContextMenuStrip = _menu,
             Visible = true,
@@ -63,7 +65,22 @@ internal sealed class TrayContext : ApplicationContext
             _menu.Show(Cursor.Position);
         };
 
-        _timer.Tick += (_, _) => { _controller.Evaluate(); UpdateUi(); };
+        // The timer also refreshes the tray icon, so it runs while awake even without regulation.
+        _timer.Tick += (_, _) =>
+        {
+            if (_controller.NeedsPolling)
+                _controller.Evaluate();
+            UpdateUi();
+        };
+
+        _power.PowerStatusChanged += UpdateUi;
+        _power.ThemeChanged += () =>
+        {
+            if (_closed || _exiting)
+                return; // UpdateUi would not replace the old icon
+            _icons.RefreshTheme();
+            UpdateUi();
+        };
 
         _power.DisplayOffChanged += off => Protect(Protection.DisplayOff, off);
         _power.Suspending += () => Protect(Protection.Suspend, true);
@@ -173,11 +190,12 @@ internal sealed class TrayContext : ApplicationContext
 
     private void UpdateUi()
     {
-        if (_closed)
+        if (_closed || _exiting)
             return;
 
         var c = _controller;
-        _batteryItem.Text = c.BatteryPercent is int p ? $"Battery: {p} %" : "Battery: unknown";
+        var power = SystemBattery.ReadStatus();
+        _batteryItem.Text = power is { BatteryPercent: <= 100 } p ? $"Battery: {p.BatteryPercent} %" : "Battery: unknown";
         _modeItem.Text = c.LastError is string error
             ? $"Error: {Shorten(error, 80)}"
             : c.ConservationMode switch
@@ -195,19 +213,22 @@ internal sealed class TrayContext : ApplicationContext
         _exitSleep60Item.Checked = c.ExitSleepLimit == ChargeController.MinLimit;
         _retryItem.Visible = c.LastError is not null;
 
-        _icon.Text = Shorten($"{Program.AppName}\n{limitText}" + (c.LastError is null ? "" : "\nDevice error"), 127);
-        var icon = c.LastError is null ? SystemIcons.Application : SystemIcons.Warning;
+        var state = TrayStatus.Resolve(power, c.LastError is not null, c.ConservationMode);
+        var icon = _icons.Get(state);
         if (!ReferenceEquals(_icon.Icon, icon))
             _icon.Icon = icon;
+        _icon.Text = Shorten(TrayStatus.HoverText(Program.AppName, power, state, c.Target), 127);
 
-        if (_timer.Enabled != c.NeedsPolling)
-            _timer.Enabled = c.NeedsPolling;
+        // Change Enabled only on a real change, so UI updates never restart the interval.
+        if (_timer.Enabled != c.IsAwake)
+            _timer.Enabled = c.IsAwake;
     }
 
     private static string Shorten(string text, int max) => text.Length <= max ? text : text[..(max - 1)] + "…";
 
     private void ExitApplication()
     {
+        _exiting = true; // events during the message box must not restart the timer
         _timer.Stop();
         if (!_controller.Shutdown())
         {
@@ -223,6 +244,7 @@ internal sealed class TrayContext : ApplicationContext
     /// <summary>Logoff or shutdown: keep the On exit/sleep limit, do not restore the normal limit.</summary>
     private void EndOfSession()
     {
+        _exiting = true;
         _timer.Stop();
         _controller.SetProtection(Protection.SessionEnding, true); // no-op after WM_QUERYENDSESSION
         ExitThread();
@@ -237,6 +259,7 @@ internal sealed class TrayContext : ApplicationContext
             _power.Dispose();
             _icon.Visible = false;
             _icon.Dispose();
+            _icons.Dispose();
             _menu.Dispose();
         }
         base.ExitThreadCore();

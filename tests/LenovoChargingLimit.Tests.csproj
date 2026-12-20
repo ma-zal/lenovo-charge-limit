@@ -11,6 +11,7 @@
   <ItemGroup>
     <Compile Include="..\src\ChargeController.cs" Link="Shared\ChargeController.cs" />
     <Compile Include="..\src\SettingsStore.cs" Link="Shared\SettingsStore.cs" />
+    <Compile Include="..\src\TrayState.cs" Link="Shared\TrayState.cs" />
   </ItemGroup>
 
 </Project>

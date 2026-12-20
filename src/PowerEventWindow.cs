@@ -7,8 +7,11 @@ internal sealed class PowerEventWindow : NativeWindow, IDisposable
 {
     private const int WM_QUERYENDSESSION = 0x0011;
     private const int WM_ENDSESSION = 0x0016;
+    private const int WM_SETTINGCHANGE = 0x001A;
     private const int WM_POWERBROADCAST = 0x0218;
+    private const int WM_THEMECHANGED = 0x031A;
     private const int PBT_APMSUSPEND = 0x0004;
+    private const int PBT_APMPOWERSTATUSCHANGE = 0x000A;
     private const int PBT_APMRESUMESUSPEND = 0x0007;
     private const int PBT_APMRESUMEAUTOMATIC = 0x0012;
     private const int PBT_POWERSETTINGCHANGE = 0x8013;
@@ -24,6 +27,8 @@ internal sealed class PowerEventWindow : NativeWindow, IDisposable
     public event Action? Resumed;
     public event Action? QueryEndSession;
     public event Action<bool>? EndSession;
+    public event Action? PowerStatusChanged;
+    public event Action? ThemeChanged;
 
     public PowerEventWindow() => CreateHandle(new CreateParams { Caption = "LenovoChargingLimit power events" });
 
@@ -56,9 +61,17 @@ internal sealed class PowerEventWindow : NativeWindow, IDisposable
                     case PBT_POWERSETTINGCHANGE:
                         HandleSetting(m.LParam);
                         break;
+                    case PBT_APMPOWERSTATUSCHANGE:
+                        PowerStatusChanged?.Invoke();
+                        break;
                 }
                 m.Result = 1;
                 return;
+
+            case WM_SETTINGCHANGE:
+            case WM_THEMECHANGED:
+                ThemeChanged?.Invoke();
+                break;
 
             case WM_QUERYENDSESSION:
                 QueryEndSession?.Invoke();

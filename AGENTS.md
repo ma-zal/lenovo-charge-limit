@@ -34,7 +34,8 @@ Read the current mode before writing. Skip redundant writes. After a successful 
 - On the first valid reading after startup, a target change or a return from protection, allow charging anywhere below the target. An invalid reading must not consume this first check.
 - Track display off, suspend and session end separately. Apply the exit limit synchronously on suspend or session end for all presets. These events take priority over display off. Explicit Exit uses the same limit.
 - Handle both resume events and canceled shutdown. Reevaluate the remaining flags after each change. If only the display is off, use Conservation Mode for intermediate presets and keep fixed presets. If the exit limit changes during a blocked shutdown, apply it immediately.
-- Retry a failed fixed preset on the existing timer while awake with the display on. Stop after success. A failed status check alone must not start retries.
+- Retry a failed fixed preset on the existing timer while awake with the display on. Stop driver retries after success. A failed status check alone must not start retries.
+- Refresh the [tray icon](README.md#tray-icon) on power and theme changes and on the same timer. Use Windows power data for the charging symbol. An icon refresh alone must never call the Lenovo driver.
 
 ## Automated checks
 
@@ -49,3 +50,4 @@ Record the original charging mode, Rapid Charge state, limits and startup settin
 3. Compare the mode with Lenovo Vantage. Test display off, sleep and resume. Repeat with **On exit/sleep** set to 60%. Check that canceling shutdown restores the normal limit.
 4. Toggle **Start with Windows** and verify the startup entry. Choose **Exit** and check that the process stops and the selected exit limit remains active.
 5. For a memory check, leave the app idle for one minute with the menu closed. Check the private working set in Task Manager. The design target is below 30 MB.
+6. Check the tray icon in both taskbar themes. Disconnect and reconnect power. A battery charging below the Conservation Mode threshold should show a bolt until charging stops.

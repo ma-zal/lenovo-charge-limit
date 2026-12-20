@@ -72,11 +72,14 @@ internal sealed class ChargeController
 
     public bool IsProtecting => IsRegulating && _protection != Protection.None;
 
+    /// <summary>Awake with display on: no display-off, suspend or session-ending flag is active.</summary>
+    public bool IsAwake => _protection == Protection.None;
+
     /// <summary>
     /// Awake with display on: regulate 70–90 %, or retry a failed apply for 60 % and 100 %.
     /// A status read failure alone (RefreshStatus) does not start polling.
     /// </summary>
-    public bool NeedsPolling => _protection == Protection.None
+    public bool NeedsPolling => IsAwake
         && (IsRegulating || (Target is MinLimit or MaxLimit && _writeError is not null));
 
     public void SetTarget(int limit)
