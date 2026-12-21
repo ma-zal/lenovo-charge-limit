@@ -18,7 +18,7 @@ The app runs under your user account without administrator rights, a service or 
 ## Installation
 
 1. If you're switching from Lenovo Charge Limit CLI, run `max-charge 100` once to remove its scheduled watcher. The two apps can override each other.
-2. Place the standalone `LenovoChargeLimit.exe` in a folder where you want to keep it. You can also [build it from source](#build-and-test).
+2. Place the standalone `LenovoChargeLimit.exe` in a folder where you want to keep it. If you [build from source](#build-and-test), run it directly from `artifacts\win-x64`.
 3. Run the executable. Look under hidden icons in the system tray if needed.
 
 ## Usage
@@ -65,11 +65,23 @@ When only the display turns off, the app pauses monitoring and uses Conservation
 - **Unexpected stops.** A crash, forced shutdown or power loss can leave the last hardware mode active. Restart the app and check the mode, or change it in Vantage.
 - **Modern Standby.** Some laptops may turn off the display without reporting sleep to the app. In that case, only the display-off rule applies.
 - **Other charging tools.** Other apps and signed-in users can change the hardware mode. Once the app applies a 60% or 100% preset, it stops polling the Lenovo driver. Open the menu to refresh the mode.
-- **Automatic startup.** If you move the executable, enable **Start with Windows** again. Windows can block startup even when the menu item is checked.
+- **Automatic startup.** The check mark appears only when the startup entry points to the exact executable you are running. If you move the app, enable **Start with Windows** from the new location to update the entry. Windows can block startup even when the menu item is checked.
 
 ## Build and test
 
-Use the .NET 10 SDK on Windows. Run these commands from the project root.
+Use the .NET 10 SDK on Windows. From the project root, run this command to build the standalone app with the .NET runtime included.
+
+```powershell
+dotnet publish src -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -o ./artifacts/win-x64
+```
+
+Run **`artifacts\win-x64\LenovoChargeLimit.exe`**. For updates, choose **Exit** in the tray, repeat the same command and start the same executable. This keeps **Start with Windows** pointing to the updated app.
+
+For a smaller executable, use `--self-contained false`. That build requires the .NET 10 Desktop Runtime.
+
+### Development checks
+
+These commands compile the app under `src\bin` and run the tests. To update the standalone executable, use the publish command above.
 
 ```powershell
 dotnet build src -c Release
@@ -77,14 +89,6 @@ dotnet run --project tests -c Release
 ```
 
 The tests use a simulated battery and device. They leave charging settings unchanged. See [Manual checks](AGENTS.md#manual-checks) for hardware testing.
-
-To create `artifacts\win-x64\LenovoChargeLimit.exe` with the .NET runtime included, run the following command.
-
-```powershell
-dotnet publish src -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -o artifacts/win-x64
-```
-
-For a smaller executable, use `--self-contained false`. That build requires the .NET 10 Desktop Runtime.
 
 ## Uninstallation
 

@@ -39,7 +39,9 @@ Read the current mode before writing. Skip redundant writes. After a successful 
 
 ## Automated checks
 
-After code changes, run the [Release build and tests](README.md#build-and-test). The test runner returns a nonzero exit code on failure. Cover threshold boundaries, overlapping events, failed reads and writes, retry, shutdown and saved settings. Keep hardware tests separate.
+After code changes, run the [development checks](README.md#development-checks). The test runner returns a nonzero exit code on failure. Cover threshold boundaries, overlapping events, failed reads and writes, retry, shutdown and saved settings. Keep hardware tests separate.
+
+Use the [publish command](README.md#build-and-test) for standalone builds. Keep the output at `artifacts\win-x64\LenovoChargeLimit.exe` because Windows startup uses the full path.
 
 ## Manual checks
 
