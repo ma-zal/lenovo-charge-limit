@@ -31,9 +31,10 @@ internal static class TrayStatus
     public static string HoverText(string appName, PowerStatus? power, TrayState state, int? target)
     {
         string percent = power is { BatteryPercent: <= 100 } p ? $"{p.BatteryPercent} %" : "unknown";
-        string limit = target is int t ? $"{t} %" : "not set";
-        return $"{appName}\nBattery: {percent}, {Describe(power, state)}\nLimit: {limit}";
+        return $"{appName}\nBattery: {percent}, {Describe(power, state)}\n{LimitText(target)}";
     }
+
+    public static string LimitText(int? target) => target is int t ? $"Limit: {t} %" : "Limit: unknown";
 
     private static string Describe(PowerStatus? power, TrayState state) => state switch
     {

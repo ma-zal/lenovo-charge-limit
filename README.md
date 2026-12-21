@@ -23,7 +23,7 @@ The app runs under your user account without administrator rights, a service or 
 
 ## Usage
 
-Left-click or right-click the tray icon to open the menu. **Charging stays unchanged until you choose a normal limit.**
+Left-click or right-click the tray icon to open the menu. If no limit is saved, the app uses the current Conservation Mode setting to select and save **60%** when on or **100%** when off. You can change this limit at any time.
 
 | Menu item | What it does |
 | --- | --- |
@@ -34,7 +34,9 @@ Left-click or right-click the tray icon to open the menu. **Charging stays uncha
 
 The app restores your normal limit when it starts or the laptop wakes up. It saves both limits in `%LocalAppData%\mazal\LenovoChargeLimit\settings.json`.
 
-A check mark in the menu shows your selection. The **Conservation Mode** line shows the current hardware state. If you see a device error, check the Lenovo driver and choose **Retry**. If the app cannot apply your normal limit, it retries every 30 seconds while the computer is awake and the display is on.
+**Limit** and the check mark show your normal limit. For example, an 80% limit still reads 80% when the app turns on Conservation Mode.
+
+If you see a device error, check the Lenovo driver and choose **Retry**. If the app cannot apply your normal limit, it retries every 30 seconds while the computer is awake and the display is on.
 
 ### Tray icon
 

@@ -43,7 +43,7 @@ internal sealed class TrayContext : ApplicationContext
 
         _exitSleep100Item.Click += (_, _) => SelectExitSleepLimit(ChargeController.MaxLimit);
         _exitSleep60Item.Click += (_, _) => SelectExitSleepLimit(ChargeController.MinLimit);
-        _retryItem.Click += (_, _) => { _controller.Retry(); UpdateUi(); };
+        _retryItem.Click += (_, _) => { _controller.Retry(); AdoptCurrentLimit(); UpdateUi(); };
         _startupItem.Click += (_, _) => ToggleAutostart();
         _exitItem.Click += (_, _) => ExitApplication();
         _menu.Opening += OnMenuOpening;
@@ -96,7 +96,6 @@ internal sealed class TrayContext : ApplicationContext
 
         var settings = SettingsStore.Load();
         _controller.SetExitSleepLimit(settings.ExitSleepLimit);
-        string? hint = null;
         if (settings.Limit is int saved)
         {
             _controller.SetTarget(saved);
@@ -104,29 +103,32 @@ internal sealed class TrayContext : ApplicationContext
         else
         {
             _controller.RefreshStatus();
-            hint = "Click the tray icon to choose a charge limit.";
+            AdoptCurrentLimit();
         }
         UpdateUi();
 
-        // Shown once per start. It includes the first-start hint, because a new balloon replaces the old one.
         if (!_power.Register())
         {
-            string warning = "Some power notifications could not be registered. "
-                + "Some sleep or display changes may be missed, so the On exit/sleep limit or display-off protection may not apply.";
-            _icon.ShowBalloonTip(10_000, Program.AppName, hint is null ? warning : $"{warning}\n{hint}", ToolTipIcon.Warning);
-        }
-        else if (hint is not null)
-        {
-            _icon.ShowBalloonTip(5000, Program.AppName, hint, ToolTipIcon.Info);
+            _icon.ShowBalloonTip(10_000, Program.AppName, "Some power notifications could not be registered. "
+                + "Some sleep or display changes may be missed, so the On exit/sleep limit or display-off protection may not apply.",
+                ToolTipIcon.Warning);
         }
     }
 
     private void OnMenuOpening(object? sender, CancelEventArgs e)
     {
         _controller.RefreshStatus();
+        AdoptCurrentLimit();
         _startupItem.Checked = IsAutostartEnabled();
         UpdateUi();
         e.Cancel = false;
+    }
+
+    /// <summary>First start: save the current hardware mode as the limit once it is known.</summary>
+    private void AdoptCurrentLimit()
+    {
+        if (_controller.TryAdoptCurrentLimit())
+            SaveSettings();
     }
 
     private void Protect(Protection flag, bool active)
@@ -204,8 +206,7 @@ internal sealed class TrayContext : ApplicationContext
                 false => "Conservation Mode: Off",
                 null => "Conservation Mode: unknown",
             };
-        string limitText = c.Target is int t ? $"Limit: {t} %" : "Limit: not set";
-        _limitItem.Text = limitText;
+        _limitItem.Text = TrayStatus.LimitText(c.Target);
 
         foreach (var (limit, item) in _presetItems)
             item.Checked = c.Target == limit;

@@ -54,7 +54,7 @@ internal sealed class ChargeController
 
     public static bool IsExitSleepLimit(int limit) => limit is MinLimit or MaxLimit;
 
-    /// <summary>Chosen limit, null until the user picks one.</summary>
+    /// <summary>Chosen limit, null until the user picks one or the current mode is adopted.</summary>
     public int? Target { get; private set; }
 
     /// <summary>Limit applied on Exit, suspend and session ending: 60 % or 100 %.</summary>
@@ -89,6 +89,18 @@ internal sealed class ChargeController
         Target = limit;
         _fresh = true;
         Evaluate();
+    }
+
+    /// <summary>
+    /// Without a target, adopts the last read mode as a target: on = 60 %, off = 100 %.
+    /// Never writes, because the mode already matches. Returns true only when a target was adopted now.
+    /// </summary>
+    public bool TryAdoptCurrentLimit()
+    {
+        if (Target is not null || ConservationMode is not bool mode)
+            return false;
+        Target = mode ? MinLimit : MaxLimit;
+        return true;
     }
 
     /// <summary>Stores the exit/sleep limit. It is applied now only while suspend or session ending is active.</summary>

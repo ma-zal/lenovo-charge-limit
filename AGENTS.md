@@ -14,7 +14,7 @@ Read [README.md](README.md) for user-facing behavior, build commands and known l
 - Use one WinForms message loop, a tray icon, a hidden top-level window for power events and one 30-second timer. Keep the window alive for the lifetime of the app.
 - Keep the local mutex to allow only one instance per Windows session.
 - Keep [ChargeController](src/ChargeController.cs) independent of Windows APIs. Use simulated devices in automated tests.
-- Store `limit` and `exitSleepLimit` independently. Accept only the presets in [Usage](README.md#usage). Ignore unsupported values without rounding. Without a normal preset, leave the hardware unchanged, including on exit.
+- Store `limit` and `exitSleepLimit` independently. Ignore unsupported values without rounding. If no valid normal limit is saved, adopt the first known Conservation Mode setting as described in [Usage](README.md#usage). Leave the hardware unchanged while the limit is unknown, including on exit.
 
 ## Hardware interface
 

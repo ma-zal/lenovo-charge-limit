@@ -395,8 +395,8 @@ var tests = new (string Name, Action Body)[]
             TrayStatus.HoverText("App", new PowerStatus(1, 1, 100), TrayState.Full, 100), "full");
         Equal("App\nBattery: 72 %, device error\nLimit: 80 %",
             TrayStatus.HoverText("App", power, TrayState.Error, 80), "error");
-        Equal("App\nBattery: 50 %, on battery\nLimit: not set",
-            TrayStatus.HoverText("App", new PowerStatus(0, 0, 50), TrayState.Outline, null), "on battery");
+        Equal("App\nBattery: 50 %, on battery\nLimit: unknown",
+            TrayStatus.HoverText("App", new PowerStatus(0, 0, 50), TrayState.Outline, null), "on battery, no target");
         Equal("App\nBattery: 50 %, not charging\nLimit: 80 %",
             TrayStatus.HoverText("App", new PowerStatus(1, 0, 50), TrayState.Outline, 80), "not charging");
         Equal("App\nBattery: unknown, no battery\nLimit: 80 %",
@@ -407,6 +407,53 @@ var tests = new (string Name, Action Body)[]
             TrayStatus.HoverText("App", new PowerStatus(1, 255, 50), TrayState.Outline, 80), "flag 255");
         Equal("App\nBattery: 50 %, power status unknown\nLimit: 80 %",
             TrayStatus.HoverText("App", new PowerStatus(255, 0, 50), TrayState.Outline, 80), "AC 255");
+    }),
+    ("limit text: target or unknown", () =>
+    {
+        foreach (int target in ChargeController.Presets)
+            Equal($"Limit: {target} %", TrayStatus.LimitText(target), $"{target}");
+        Equal("Limit: unknown", TrayStatus.LimitText(null), "no target");
+    }),
+    ("first start adopts the current mode without writes", () =>
+    {
+        foreach (bool mode in new[] { true, false })
+        {
+            var (c, d, _) = Make(mode, percent: 50);
+            c.SetExitSleepLimit(100);
+            Check(!c.TryAdoptCurrentLimit() && c.Target is null, $"{mode}: nothing adopted before a status read");
+            c.RefreshStatus();
+            Check(c.TryAdoptCurrentLimit(), $"{mode}: adopted");
+            Equal(mode ? 60 : 100, c.Target, $"{mode}: target");
+            Equal(100, c.ExitSleepLimit, $"{mode}: exit/sleep kept");
+            Check(!c.TryAdoptCurrentLimit(), $"{mode}: adopted only once");
+            Check(d.Mode == mode && d.Writes == 0, $"{mode}: no writes");
+        }
+    }),
+    ("adoption waits for a successful read and retry", () =>
+    {
+        var (c, d, _) = Make(mode: true, percent: 50);
+        d.Fail = true;
+        c.RefreshStatus();
+        Check(!c.TryAdoptCurrentLimit() && c.Target is null && c.LastError is not null, "no guess on read failure");
+        c.Retry();
+        Check(!c.TryAdoptCurrentLimit() && c.Target is null, "failed retry adopts nothing");
+        d.Fail = false;
+        c.Retry();
+        Check(c.TryAdoptCurrentLimit() && c.Target == 60 && c.LastError is null, "retry adopts");
+        Equal(0, d.Writes, "writes");
+    }),
+    ("adoption never replaces a saved choice", () =>
+    {
+        var (c, d, _) = Make(mode: true, percent: 50);
+        c.SetTarget(80);
+        c.RefreshStatus();
+        Check(!c.TryAdoptCurrentLimit() && c.Target == 80, "saved 80 kept");
+
+        (c, d, _) = Make(mode: false, percent: 50);
+        c.SetTarget(60);
+        d.Mode = false; // changed by another tool
+        c.RefreshStatus();
+        Check(!c.TryAdoptCurrentLimit() && c.Target == 60, "saved 60 kept");
     }),
     ("awake flag drives the icon timer for every target", () =>
     {
